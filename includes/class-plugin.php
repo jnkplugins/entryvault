@@ -272,6 +272,36 @@ final class Plugin {
                     'labelFail'  => __( '%1$s save failed: %2$s', 'entryvault' ),
                     'general'    => __( 'General', 'entryvault' ),
                     'owners'     => __( 'Owners', 'entryvault' ),
+                    'find'       => __( 'Find a setting…', 'entryvault' ),
+                    'noMatch'    => __( 'No setting matches.', 'entryvault' ),
+                ],
+                // The left menu: which group each section sits in. A section an
+                // extension adds that is not listed here goes under "More".
+                'layout'          => [
+                    'groups'   => [
+                        'basics'     => __( 'Basics', 'entryvault' ),
+                        'automation' => __( 'Automation', 'entryvault' ),
+                        'connect'    => __( 'Connect', 'entryvault' ),
+                        'public'     => __( 'Public', 'entryvault' ),
+                        'site'       => __( 'Site', 'entryvault' ),
+                        'more'       => __( 'More', 'entryvault' ),
+                    ],
+                    'sections' => [
+                        'general'    => 'basics',
+                        'context'    => 'basics',
+                        'owners'     => 'basics',
+                        'roundrobin' => 'basics',
+                        'autotag'    => 'automation',
+                        'exports'    => 'automation',
+                        'retention'  => 'automation',
+                        'entryai'    => 'automation',
+                        'mailchimp'  => 'connect',
+                        'mailerlite' => 'connect',
+                        'public'     => 'public',
+                        'selfedit'   => 'public',
+                        'directory'  => 'public',
+                        'license'    => 'site',
+                    ],
                 ],
             ] );
         }

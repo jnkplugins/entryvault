@@ -462,3 +462,58 @@
 @media (max-width: 782px) {
 	.wp-list-table.submissions tr:not(.inline-edit-row):not(.no-items) td.column-starred::before { display: none; }
 }
+
+/* Settings: grouped menu on the left, one section on the right (1.28.0).
+   The links are the old .nav-tab elements, so WordPress's tab look is reset. */
+.jnkui .ev-set-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
+.jnkui .ev-set-nav {
+	position: sticky; top: calc(var(--wp-admin--admin-bar--height, 32px) + 72px);
+	background: #fff; border: 1px solid var(--jnk-line); border-radius: var(--jnk-radius); box-shadow: var(--jnk-shadow);
+	padding: 8px; max-height: calc(100vh - 140px); overflow: auto;
+}
+.jnkui .ev-set-find {
+	display: block; width: 100%; box-sizing: border-box; margin: 2px 0 6px; padding: 7px 10px;
+	border: 1px solid var(--jnk-line); border-radius: 8px; font-size: 13px; background: var(--jnk-bg);
+}
+.jnkui .ev-set-links { display: block; margin: 0; padding: 0; border: 0; font-size: inherit; line-height: inherit; }
+.jnkui .ev-set-group {
+	font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+	color: var(--jnk-mute); padding: 12px 10px 4px;
+}
+.jnkui .ev-set-group[hidden], .jnkui .ev-set-links .nav-tab[hidden] { display: none; }
+.jnkui .ev-set-links .nav-tab {
+	display: block; float: none; margin: 0; padding: 7px 10px; border: 0; border-radius: 8px; background: transparent;
+	white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+	color: var(--jnk-ink-2); text-decoration: none; font-weight: 500; font-size: 13.5px; line-height: 1.45;
+}
+.jnkui .ev-set-links .nav-tab:hover { background: var(--jnk-line-2); color: var(--jnk-ink); }
+.jnkui .ev-set-links .nav-tab-active, .jnkui .ev-set-links .nav-tab-active:hover { background: var(--jnk-brand-soft); color: var(--jnk-brand); font-weight: 650; }
+.jnkui .ev-set-links .nav-tab:focus { box-shadow: none; }
+.jnkui .ev-set-links .nav-tab:focus-visible { outline: 2px solid var(--jnk-brand); outline-offset: 1px; }
+.jnkui .ev-set-empty { margin: 6px 10px; color: var(--jnk-mute); font-size: 12.5px; }
+.jnkui .ev-set-main { min-width: 0; }
+.jnkui .ev-set-main .form-table th { width: 34%; }
+/* A lone on/off tick-box reads as a switch. Lists of boxes (owner roles) stay boxes. */
+.jnkui .ev-set-main .form-table td > label[for] > input[type="checkbox"] {
+	appearance: none; -webkit-appearance: none; position: relative; flex: none;
+	width: 36px; height: 20px; margin: 0; margin-inline-end: 8px; vertical-align: -5px;
+	border: 0; border-radius: 999px; background: #cbd5e1; box-shadow: none; cursor: pointer; transition: background .15s;
+}
+.jnkui .ev-set-main .form-table td > label[for] > input[type="checkbox"]::before {
+	content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 16px; height: 16px; margin: 0;
+	border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: inset-inline-start .15s;
+}
+.jnkui .ev-set-main .form-table td > label[for] > input[type="checkbox"]:checked { background: var(--jnk-brand); }
+.jnkui .ev-set-main .form-table td > label[for] > input[type="checkbox"]:checked::before { inset-inline-start: 18px; }
+.jnkui .ev-set-main .form-table td > label[for] > input[type="checkbox"]:focus-visible { outline: 2px solid var(--jnk-brand); outline-offset: 2px; }
+/* Danger zone */
+.jnkui .ev-set-main tr.ev-danger > th { color: var(--jnk-bad); }
+.jnkui .ev-set-main tr.ev-danger > th, .jnkui .ev-set-main tr.ev-danger > td { background: var(--jnk-bad-bg); }
+@media (max-width: 960px) {
+	.jnkui .ev-set-layout { grid-template-columns: 1fr; gap: 14px; }
+	.jnkui .ev-set-nav { position: static; max-height: none; padding: 6px; }
+	.jnkui .ev-set-links { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
+	.jnkui .ev-set-find, .jnkui .ev-set-group, .jnkui .ev-set-empty { display: none; }
+	.jnkui .ev-set-links .nav-tab { flex: none; }
+	.jnkui .ev-set-main .form-table th { width: auto; }
+}

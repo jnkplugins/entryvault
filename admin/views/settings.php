@@ -54,14 +54,21 @@ if ( function_exists( 'wp_roles' ) ) {
 <div class="entryvault-settings">
     <p class="jnkui-muted" style="margin:0 0 8px"><?php esc_html_e( 'Entries your form plugins collected before EntryVault was installed:', 'entryvault' ); ?>
         <a href="<?php echo esc_url( admin_url( 'admin.php?page=entryvault-backfill' ) ); ?>"><?php esc_html_e( 'Bring in past entries', 'entryvault' ); ?></a></p>
-    <?php if ( has_action( 'entryvault_settings_after' ) ) : ?>
-        <?php // The license card sits under the tabs; the same jump link as in every JnK plugin. ?>
-        <p style="margin:0 0 8px;text-align:end"><a href="#lp-entryvault-license"><?php esc_html_e( 'License', 'entryvault' ); ?> &darr;</a></p>
-    <?php endif; ?>
+    <?php
+    ob_start();
+    /**
+     * Premium license/activation UI renders here (from pro/), so EntryVault's
+     * settings and licensing live on one screen instead of a separate WP →
+     * Settings page. It gets its own License section; free build emits nothing.
+     */
+    do_action( 'entryvault_settings_after', $ev_settings );
+    $ev_after = (string) ob_get_clean();
+    ?>
 
     <h2 class="nav-tab-wrapper" id="ev-settings-tabs" role="tablist">
         <a href="#ev-tab-general"   class="nav-tab nav-tab-active" data-ev-tab="general"   role="tab"><?php esc_html_e( 'General', 'entryvault' ); ?></a>
         <a href="#ev-tab-owners"    class="nav-tab"                data-ev-tab="owners"    role="tab"><?php esc_html_e( 'Owners', 'entryvault' ); ?></a>
+        <a href="#ev-tab-public"    class="nav-tab"                data-ev-tab="public"    role="tab"><?php esc_html_e( 'Entries on a page', 'entryvault' ); ?></a>
         <?php
         /**
          * Premium modules (Pro Mailchimp integration, auto-tag rules) append
@@ -69,7 +76,10 @@ if ( function_exists( 'wp_roles' ) ) {
          * adds none.
          */
         do_action( 'entryvault_settings_tabs', $ev_settings );
-        ?>
+        if ( '' !== trim( $ev_after ) ) :
+            ?>
+        <a href="#ev-tab-license"   class="nav-tab"                data-ev-tab="license"   role="tab"><?php esc_html_e( 'License', 'entryvault' ); ?></a>
+        <?php endif; ?>
     </h2>
 
     <div id="ev-settings-notice" class="notice inline" style="display:none;"><p></p></div>
@@ -120,43 +130,6 @@ if ( function_exists( 'wp_roles' ) ) {
                 </tr>
                 <?php endif; ?>
                 <tr>
-                    <th scope="row"><?php esc_html_e( 'Show entries on a page', 'entryvault' ); ?></th>
-                    <td>
-                        <?php
-                        // The shortcode is documented as [entryvault_table], but used
-                        // exactly as printed it renders "No pipeline specified." — the
-                        // pipeline attribute is required, its accepted values are a
-                        // slug shown on no screen in the free build, and the access
-                        // token that makes the table readable was generated at
-                        // activation and never displayed anywhere at all. Print the
-                        // whole thing, ready to paste.
-                        global $wpdb;
-                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- tiny lookup for a settings screen.
-                        $ev_pipelines = $wpdb->get_results( "SELECT id, name, slug FROM {$wpdb->prefix}entryvault_pipelines ORDER BY id ASC", ARRAY_A );
-                        ?>
-                        <?php if ( empty( $ev_pipelines ) ) : ?>
-                            <p class="description"><?php esc_html_e( 'No pipelines yet.', 'entryvault' ); ?></p>
-                        <?php else : ?>
-                            <?php foreach ( (array) $ev_pipelines as $ev_p ) : ?>
-                                <?php $ev_token = \EntryVault\Frontend::ensure_token( (string) $ev_p['slug'] ); ?>
-                                <p style="margin:0 0 10px;">
-                                    <strong><?php echo esc_html( \EntryVault\Default_Names::label( $ev_p['name'] ) ); ?></strong>
-                                    <code style="margin-inline-start:6px;"><?php echo esc_html( (string) $ev_p['slug'] ); ?></code>
-                                    <input type="text" class="large-text code" style="margin-top:6px" readonly onclick="this.select();"
-                                           value="<?php echo esc_attr( sprintf(
-                                               '[entryvault_table pipeline="%s" access_token="%s"]',
-                                               (string) $ev_p['slug'],
-                                               $ev_token
-                                           ) ); ?>" />
-                                </p>
-                            <?php endforeach; ?>
-                            <p class="description">
-                                <?php esc_html_e( 'Paste one of these into a page to show that pipeline\'s submissions. Anyone who can open the page can read the table, so treat the token as a password. By default the table shows the date, name and stage, never the email address. A submission without a name shows as "(no name)" rather than its address. Add columns="submitted_at,name,stage,email" only if you really want addresses on a public page. The owner and tags columns are public too once you add them, so leave out internal tags. The Submissions Table block uses the same defaults. If EntryVault is ever deactivated, WordPress prints an unknown shortcode as plain text, token included; the block does not, so prefer the block on public pages.', 'entryvault' ); ?>
-                            </p>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-                <tr>
                     <th scope="row"><?php esc_html_e( 'Spam', 'entryvault' ); ?></th>
                     <td>
                         <label for="ev-skip-spam">
@@ -175,7 +148,11 @@ if ( function_exists( 'wp_roles' ) ) {
                             <?php esc_html_e( 'Delete a card when its entry is deleted in Trinity Forms', 'entryvault' ); ?>
                         </label>
                         <p class="description"><?php esc_html_e( 'Off by default, so EntryVault keeps its copy as a backup when an entry is deleted in Trinity Forms, by hand or by its retention setting. Tick this to delete the card, its notes and emails too. Privacy erase requests from Tools > Erase Personal Data clear EntryVault either way.', 'entryvault' ); ?></p>
-                        <br />
+                    </td>
+                </tr>
+                <tr class="ev-danger">
+                    <th scope="row"><?php esc_html_e( 'Danger zone', 'entryvault' ); ?></th>
+                    <td>
                         <label for="ev-delete-data-on-uninstall">
                             <input type="checkbox" id="ev-delete-data-on-uninstall" name="delete_data_on_uninstall"
                                    value="1" <?php checked( $ev_delete_on_uninstall ); ?> />
@@ -235,6 +212,52 @@ if ( function_exists( 'wp_roles' ) ) {
         </form>
     </section>
 
+
+    <!-- Entries on a page -->
+    <section id="ev-tab-public" class="ev-tab-panel" role="tabpanel" style="display:none;">
+        <div class="jnkui-card">
+            <table class="form-table" role="presentation"><tbody>
+                <tr>
+                    <th scope="row"><?php esc_html_e( 'Shortcodes', 'entryvault' ); ?></th>
+                    <td>
+                        <?php
+                        // The shortcode is documented as [entryvault_table], but used
+                        // exactly as printed it renders "No pipeline specified." — the
+                        // pipeline attribute is required, its accepted values are a
+                        // slug shown on no screen in the free build, and the access
+                        // token that makes the table readable was generated at
+                        // activation and never displayed anywhere at all. Print the
+                        // whole thing, ready to paste.
+                        global $wpdb;
+                        // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- tiny lookup for a settings screen.
+                        $ev_pipelines = $wpdb->get_results( "SELECT id, name, slug FROM {$wpdb->prefix}entryvault_pipelines ORDER BY id ASC", ARRAY_A );
+                        ?>
+                        <?php if ( empty( $ev_pipelines ) ) : ?>
+                            <p class="description"><?php esc_html_e( 'No pipelines yet.', 'entryvault' ); ?></p>
+                        <?php else : ?>
+                            <?php foreach ( (array) $ev_pipelines as $ev_p ) : ?>
+                                <?php $ev_token = \EntryVault\Frontend::ensure_token( (string) $ev_p['slug'] ); ?>
+                                <p style="margin:0 0 10px;">
+                                    <strong><?php echo esc_html( \EntryVault\Default_Names::label( $ev_p['name'] ) ); ?></strong>
+                                    <code style="margin-inline-start:6px;"><?php echo esc_html( (string) $ev_p['slug'] ); ?></code>
+                                    <input type="text" class="large-text code" style="margin-top:6px" readonly onclick="this.select();"
+                                           value="<?php echo esc_attr( sprintf(
+                                               '[entryvault_table pipeline="%s" access_token="%s"]',
+                                               (string) $ev_p['slug'],
+                                               $ev_token
+                                           ) ); ?>" />
+                                </p>
+                            <?php endforeach; ?>
+                            <p class="description">
+                                <?php esc_html_e( 'Paste one of these into a page to show that pipeline\'s submissions. Anyone who can open the page can read the table, so treat the token as a password. By default the table shows the date, name and stage, never the email address. A submission without a name shows as "(no name)" rather than its address. Add columns="submitted_at,name,stage,email" only if you really want addresses on a public page. The owner and tags columns are public too once you add them, so leave out internal tags. The Submissions Table block uses the same defaults. If EntryVault is ever deactivated, WordPress prints an unknown shortcode as plain text, token included; the block does not, so prefer the block on public pages.', 'entryvault' ); ?>
+                            </p>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            </tbody></table>
+        </div>
+    </section>
+
     <?php
     /**
      * Premium modules append their own tab panels here (each self-contained and
@@ -243,16 +266,8 @@ if ( function_exists( 'wp_roles' ) ) {
      */
     do_action( 'entryvault_settings_panels', $ev_settings );
 
-    ob_start();
-    /**
-     * Premium license/activation UI renders here (from pro/), so EntryVault's
-     * settings and licensing live on one screen instead of a separate WP →
-     * Settings page. Shown below the settings tabs; free build emits nothing.
-     */
-    do_action( 'entryvault_settings_after', $ev_settings );
-    $ev_after = (string) ob_get_clean();
     if ( '' !== trim( $ev_after ) ) {
-        echo '<div class="jnkui-card ev-ui-licence" style="margin-top:24px"><div class="jnkui-card-body">' . $ev_after . '</div></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup printed by the extension, captured as-is.
+        echo '<section id="ev-tab-license" class="ev-tab-panel" role="tabpanel" style="display:none;"><div class="jnkui-card ev-ui-licence"><div class="jnkui-card-body">' . $ev_after . '</div></div></section>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- markup printed by the extension, captured as-is.
     }
     ?>
 </div>

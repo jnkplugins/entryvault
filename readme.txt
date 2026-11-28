@@ -4,7 +4,7 @@ Tags: form entries, contact form, crm, leads, csv export
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.27.2
+Stable tag: 1.28.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -139,6 +139,10 @@ Use the contact page at https://jnkplugins.com/entryvault/, or Feedback & Suppor
 7. Pro: automations that tag, assign, move or email entries for you.
 
 == Changelog ==
+
+= 1.28.0 =
+* Changed: Settings has a menu on the left, grouped into Basics, Automation, Connect, Public and Site, and shows one section at a time instead of a row of tabs. A "Find a setting" box filters the menu, and the screen remembers the section you were on.
+* Changed: the page shortcodes moved from General to their own "Entries on a page" section, and "Delete all data when the plugin is deleted" sits in a red Danger zone row. On/off options are switches. Nothing about your saved settings changes.
 
 = 1.27.2 =
 * Changed: the readme links to the new product video.

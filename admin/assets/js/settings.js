@@ -105,8 +105,106 @@
     }
 
     function openTabFromHash() {
-        var m = /^#ev-tab-([a-z0-9_-]+)$/i.exec( window.location.hash || '' );
-        if ( m ) openTab( m[1] );
+        var hash = window.location.hash || '';
+        var m = /^#ev-tab-([a-z0-9_-]+)$/i.exec( hash );
+        if ( m ) return openTab( m[1] );
+        // Any other anchor (#lp-entryvault-license, a Pro row id) opens the
+        // section it sits in, so old links keep working.
+        if ( hash.length > 1 ) {
+            var el = null;
+            try { el = document.getElementById( decodeURIComponent( hash.slice( 1 ) ) ); } catch ( e ) {}
+            var panel = el && el.closest ? el.closest( '.ev-tab-panel' ) : null;
+            if ( panel && panel.id.indexOf( 'ev-tab-' ) === 0 ) {
+                openTab( panel.id.slice( 7 ) );
+                window.setTimeout( function () { el.scrollIntoView( { block: 'start' } ); }, 0 );
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function remember( name ) {
+        try { window.sessionStorage.setItem( 'evSettingsTab', name ); } catch ( e ) {}
+    }
+
+    /**
+     * The tab strip becomes a grouped menu on the left, with the open section
+     * on the right. The tab links stay the same elements (Pro modules add them
+     * with the entryvault_settings_tabs action), they are only regrouped.
+     */
+    function buildLayout() {
+        var strip  = document.getElementById( 'ev-settings-tabs' );
+        var layout = boot.layout || {};
+        if ( ! strip || ! layout.groups ) return;
+        var groups = layout.groups, sections = layout.sections || {};
+
+        var wrap = document.createElement( 'div' );
+        wrap.className = 'ev-set-layout';
+        var nav = document.createElement( 'nav' );
+        nav.className = 'ev-set-nav';
+        nav.setAttribute( 'aria-label', I18N.sections || 'Settings sections' );
+        var main = document.createElement( 'div' );
+        main.className = 'ev-set-main';
+        strip.parentNode.insertBefore( wrap, strip );
+        wrap.appendChild( nav );
+        wrap.appendChild( main );
+
+        var find = document.createElement( 'input' );
+        find.type = 'search';
+        find.className = 'ev-set-find';
+        find.placeholder = I18N.find || 'Find a setting…';
+        find.setAttribute( 'aria-label', find.placeholder );
+        nav.appendChild( find );
+
+        // The strip keeps its id and role so openTab() and Pro scripts still find it.
+        strip.className = 'ev-set-links';
+        nav.appendChild( strip );
+        var links = Array.prototype.slice.call( strip.querySelectorAll( '.nav-tab' ) );
+        var byGroup = {};
+        links.forEach( function ( a ) {
+            var g = sections[ a.getAttribute( 'data-ev-tab' ) ] || 'more';
+            ( byGroup[ g ] = byGroup[ g ] || [] ).push( a );
+        } );
+        Object.keys( groups ).forEach( function ( g ) {
+            if ( ! byGroup[ g ] ) return;
+            var h = document.createElement( 'div' );
+            h.className = 'ev-set-group';
+            h.setAttribute( 'aria-hidden', 'true' );
+            h.textContent = groups[ g ];
+            strip.appendChild( h );
+            var order = Object.keys( sections );
+            byGroup[ g ].sort( function ( x, y ) {
+                var i = order.indexOf( x.getAttribute( 'data-ev-tab' ) ), j = order.indexOf( y.getAttribute( 'data-ev-tab' ) );
+                return ( i < 0 ? 999 : i ) - ( j < 0 ? 999 : j );
+            } ).forEach( function ( a ) { strip.appendChild( a ); } );
+        } );
+        var empty = document.createElement( 'p' );
+        empty.className = 'ev-set-empty';
+        empty.textContent = I18N.noMatch || 'No setting matches.';
+        empty.hidden = true;
+        nav.appendChild( empty );
+
+        // Move the notice and every panel (core and Pro) to the right column.
+        var notice = document.getElementById( 'ev-settings-notice' );
+        if ( notice ) main.appendChild( notice );
+        document.querySelectorAll( '.ev-tab-panel' ).forEach( function ( p ) { main.appendChild( p ); } );
+
+        find.addEventListener( 'input', function () {
+            var q = find.value.trim().toLowerCase(), shown = 0;
+            links.forEach( function ( a ) {
+                var panel = document.getElementById( 'ev-tab-' + a.getAttribute( 'data-ev-tab' ) );
+                var hit = ! q || ( a.textContent + ' ' + ( panel ? panel.textContent : '' ) ).toLowerCase().indexOf( q ) !== -1;
+                a.hidden = ! hit;
+                if ( hit ) shown++;
+            } );
+            strip.querySelectorAll( '.ev-set-group' ).forEach( function ( h ) {
+                var n = h.nextElementSibling, any = false;
+                while ( n && ! n.classList.contains( 'ev-set-group' ) ) { if ( ! n.hidden ) any = true; n = n.nextElementSibling; }
+                h.hidden = ! any;
+            } );
+            empty.hidden = shown > 0;
+        } );
+        document.body.classList.add( 'ev-settings-sections' );
     }
 
     function init() {
@@ -117,6 +215,7 @@
                 e.preventDefault();
                 var name = tab.getAttribute( 'data-ev-tab' );
                 openTab( name );
+                remember( name );
                 // Keep the address shareable and survive a reload or save redirect.
                 if ( window.history && window.history.replaceState ) {
                     window.history.replaceState( null, '', '#ev-tab-' + name );
@@ -125,7 +224,12 @@
         } );
         // Links such as …page=entryvault-settings#ev-tab-owners (and the
         // redirect after saving a tab) used to land on General every time.
-        openTabFromHash();
+        buildLayout();
+        if ( ! openTabFromHash() ) {
+            var last = null;
+            try { last = window.sessionStorage.getItem( 'evSettingsTab' ); } catch ( e ) {}
+            if ( last ) openTab( last );
+        }
         window.addEventListener( 'hashchange', openTabFromHash );
 
         /* Pipelines: populate the default-pipeline dropdown */
