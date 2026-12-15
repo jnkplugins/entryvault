@@ -37,7 +37,7 @@ The download-page build checks `api.jnkplugins.com` for new versions. That reque
 
 Pro is the same plugin, turned on with a Pro license key. Paste the key in EntryVault Settings, under License, and click "Install Pro now". Pro installs over the free version, and your data and settings stay as they are.
 
-See [EntryVault pricing](https://jnkplugins.com/entryvault/pricing.php?utm_source=github). It's $29 a year for 3 sites, $49 for 10 or $99 for unlimited, and your renewal price stays what you paid. Lifetime licences start at $89. All three JnK plugins also come as a bundle.
+See [EntryVault pricing](https://jnkplugins.com/entryvault/pricing.php?utm_source=github). The founder price is $39 a year for 3 sites, $69 for 10 or $129 for unlimited, for the first 100 paid customers (list price $55, $99 and $185). Your renewal price stays what you paid. Lifetime licences start at $149. [All Access](https://license.jnkplugins.com/bundles?utm_source=github) gets you all three JnK plugins for less than buying them one by one.
 
 This repo holds the free version's code. The Pro features' code isn't published here; it arrives when you install Pro with your key.
 
