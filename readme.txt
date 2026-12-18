@@ -2,9 +2,9 @@
 Contributors: suresh1986
 Tags: form entries, contact form, crm, leads, csv export
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.28.0
+Stable tag: 1.28.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -53,9 +53,9 @@ EntryVault Pro is available today at https://jnkplugins.com/entryvault/ — not 
 * Public Kanban board block for the front end.
 * AI assistants that work your inbox: move, tag, note, assign, approve and archive entries, and email people back, with every change shown first and undoable.
 
-Pricing is flat and by site count (Personal / Freelancer / Agency / Unlimited) — every paid tier includes every Pro feature; the tiers differ only by how many sites you run and your support level. See https://jnkplugins.com/entryvault/pricing.php.
+Pricing is flat and by site count (Solo / Studio / Agency) — every paid tier includes every Pro feature; the tiers differ only by how many sites you run and your support level. See https://jnkplugins.com/entryvault/pricing.php.
 
-Or bundle any two JnK plugins for ~20% off, or all three for ~25% off: https://license.jnkplugins.com/bundles
+All Access gets you all three JnK plugins for less than buying them one by one: https://license.jnkplugins.com/bundles
 
 = Why EntryVault instead of Gravity Flow + GravityView? =
 
@@ -67,6 +67,20 @@ The common way to turn Gravity Forms entries into a workflow is Gravity Flow (~$
 * Free tier is a complete single-site CRM; Pro is optional.
 
 See the full feature comparison at https://jnkplugins.com/entryvault/features.php
+
+== External services ==
+
+EntryVault keeps your entries in your own WordPress database and sends them
+nowhere.
+
+The zip from jnkplugins.com checks our licence and update server on
+jnkplugins.com (run by JnK Plugins): once or twice a day it sends your site
+address, its licence key, the plugin name and the installed version so WordPress
+can offer the update, and the update itself downloads from there. Activating a
+licence key also sends your WordPress and PHP versions. If you deactivate the
+plugin and choose to send the short feedback form, your answer, site address and
+licence key are sent too. No entries are sent. Terms:
+https://jnkplugins.com/terms.php · Privacy: https://jnkplugins.com/privacy.php
 
 == Installation ==
 
@@ -122,7 +136,7 @@ Yes — EntryVault is one of three JnK Plugins:
 * [Trinity Forms](https://jnkplugins.com/trinity-forms/?utm_source=wporg&utm_medium=readme&utm_campaign=listing) — flat-priced form builder with Stripe.
 * [EntryVault](https://jnkplugins.com/entryvault/?utm_source=wporg&utm_medium=readme&utm_campaign=listing) — Kanban CRM for form submissions.
 
-Buy any two at ~20% off or all three at ~25% off. See [the bundle pricing](https://license.jnkplugins.com/bundles?utm_source=wporg&utm_medium=readme&utm_campaign=listing).
+All Access gets you all three for less than buying them one by one. See [the bundle pricing](https://license.jnkplugins.com/bundles?utm_source=wporg&utm_medium=readme&utm_campaign=listing).
 
 = Where do I report bugs or request features? =
 
@@ -139,6 +153,10 @@ Use the contact page at https://jnkplugins.com/entryvault/, or Feedback & Suppor
 7. Pro: automations that tag, assign, move or email entries for you.
 
 == Changelog ==
+
+= 1.28.1 =
+* Fixed: Plugin Check 2.x compatibility; tested with WordPress 7.2.
+* Fixed: the optional feedback box shown when you deactivate now says that your license key, if you entered one, is sent with your answer. The readme already said so.
 
 = 1.28.0 =
 * Changed: Settings has a menu on the left, grouped into Basics, Automation, Connect, Public and Site, and shows one section at a time instead of a row of tabs. A "Find a setting" box filters the menu, and the screen remembers the section you were on.

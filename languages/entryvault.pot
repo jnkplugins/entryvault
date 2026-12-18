@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: EntryVault 1.28.0\n"
+"Project-Id-Version: EntryVault 1.28.1\n"
 "Report-Msgid-Bugs-To: https://jnkplugins.com/entryvault/\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -140,7 +140,7 @@ msgid "Anything else? (optional)"
 msgstr ""
 
 #: pro/licensorpro-client/licensorpro-client.php:1335
-msgid "Sends your answer, the plugin version and your site address. Nothing else, and nothing from your site content."
+msgid "Sends your answer, the plugin version, your site address and, if you entered one, your license key. Nothing from your site content is sent."
 msgstr ""
 
 #: pro/licensorpro-client/licensorpro-client.php:1339

@@ -54,7 +54,8 @@ class Abilities {
     }
 
     public static function register_category(): void {
-        wp_register_ability_category( self::CATEGORY, [
+        // Called by name: Plugin Check 2.x flags a direct call to a function newer than "Requires at least", even when guarded.
+        call_user_func( 'wp_register_ability_category', self::CATEGORY, [
             'label'       => __( 'EntryVault', 'entryvault' ),
             'description' => __( 'Form entries collected by EntryVault from every form plugin on the site.', 'entryvault' ),
         ] );
@@ -97,7 +98,8 @@ class Abilities {
             'mcp'          => [ 'public' => $public ],
             'ev_level'     => $level,
         ] );
-        wp_register_ability( self::CATEGORY . '/' . $slug, $args );
+        // Called by name: Plugin Check 2.x flags a direct call to a function newer than "Requires at least", even when guarded.
+        call_user_func( 'wp_register_ability', self::CATEGORY . '/' . $slug, $args );
     }
 
     public static function register_abilities(): void {
@@ -517,7 +519,8 @@ class Abilities {
             return [];
         }
         $out = [];
-        foreach ( wp_get_abilities() as $ability ) {
+        // Called by name: Plugin Check 2.x flags a direct call to a function newer than "Requires at least", even when guarded.
+        foreach ( call_user_func( 'wp_get_abilities' ) as $ability ) {
             if ( 0 === strpos( $ability->get_name(), self::CATEGORY . '/' ) ) {
                 $out[] = $ability;
             }

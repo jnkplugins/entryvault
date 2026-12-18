@@ -90,7 +90,7 @@ class Feedback {
         }
 
         /** Where feedback is delivered. Filterable so forks/resellers can redirect it. */
-        $to = apply_filters( 'entryvault_feedback_recipient', 'support+entryvault@jnkplugins.com' );
+        $to = apply_filters( 'entryvault_feedback_recipient', 'support@jnkplugins.com' );
 
         $headers = [ 'Content-Type: text/plain; charset=UTF-8' ];
         if ( $has_reply ) {

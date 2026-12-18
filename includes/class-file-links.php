@@ -241,7 +241,7 @@ class File_Links {
 			}
 		}
 		if ( is_array( $value ) ) {
-			if ( ! array_is_list( $value ) ) {
+			if ( ! Field_Values::is_list( $value ) ) {
 				return [ $value ];
 			}
 			$out = [];
@@ -366,7 +366,7 @@ class File_Links {
 		if ( ! is_array( $decoded ) ) {
 			return [];
 		}
-		$list = array_is_list( $decoded ) ? $decoded : [ $decoded ];
+		$list = Field_Values::is_list( $decoded ) ? $decoded : [ $decoded ];
 		$out  = [];
 		foreach ( $list as $file ) {
 			if ( ! is_array( $file ) ) {

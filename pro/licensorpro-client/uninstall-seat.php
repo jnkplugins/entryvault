@@ -10,6 +10,7 @@
  * Self-contained on purpose: during uninstall another JnK plugin may have loaded
  * an older copy of the client class that has no such method.
  */
+defined('ABSPATH') || exit;
 defined('WP_UNINSTALL_PLUGIN') || exit;
 
 $uninstall_seat_slug = sanitize_key((string) ($uninstall_seat_slug ?? ''));

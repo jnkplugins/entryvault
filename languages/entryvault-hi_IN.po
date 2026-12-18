@@ -179,12 +179,8 @@ msgid "Anything else? (optional)"
 msgstr "कुछ और? (वैकल्पिक)"
 
 #: pro/licensorpro-client/licensorpro-client.php:1335
-msgid ""
-"Sends your answer, the plugin version and your site address. Nothing else, "
-"and nothing from your site content."
-msgstr ""
-"आपका जवाब, प्लगइन का वर्शन और आपकी साइट का पता भेजता है। इसके अलावा कुछ नहीं, और "
-"आपकी साइट की सामग्री से कुछ भी नहीं।"
+msgid "Sends your answer, the plugin version, your site address and, if you entered one, your license key. Nothing from your site content is sent."
+msgstr "आपका जवाब, प्लगइन का वर्शन, आपकी साइट का पता और, अगर आपने डाली हो, तो आपकी लाइसेंस Key भेजता है। आपकी साइट की सामग्री से कुछ भी नहीं भेजा जाता।"
 
 #: pro/licensorpro-client/licensorpro-client.php:1339
 msgid "Send and deactivate"

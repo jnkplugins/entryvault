@@ -66,16 +66,24 @@ class Dates {
             /* translators: %s: human-readable time difference, e.g. "3 hours". */
             $phrase = __( 'in %s', 'entryvault' );
             if ( 'in %s' === $phrase ) {
-                // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WordPress's own string, on purpose (see below).
-                $phrase = self::core_phrase( 'in %s', __( '%s from now', 'default' ), '%s from now' );
+                $phrase = self::core_phrase(
+                    'in %s',
+                    /* translators: %s: human-readable time difference, e.g. "3 hours". */
+                    __( '%s from now', 'default' ), // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WordPress's own string, on purpose (see below).
+                    '%s from now'
+                );
             }
             return sprintf( $phrase, human_time_diff( $now, $ts ) );
         }
         /* translators: %s: human-readable time difference, e.g. "3 hours". */
         $phrase = __( '%s ago', 'entryvault' );
         if ( '%s ago' === $phrase ) {
-            // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WordPress's own string, on purpose (see below).
-            $phrase = self::core_phrase( '%s ago', __( '%s ago', 'default' ), '%s ago' );
+            $phrase = self::core_phrase(
+                '%s ago',
+                /* translators: %s: human-readable time difference, e.g. "3 hours". */
+                __( '%s ago', 'default' ), // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- WordPress's own string, on purpose (see below).
+                '%s ago'
+            );
         }
         return sprintf( $phrase, human_time_diff( $ts, $now ) );
     }

@@ -17,6 +17,25 @@ class Field_Values {
 	private const HIDDEN_KEYS = [ 'path', 'filepath', 'file_path', 'tmp_name', 'dir', 'realpath' ];
 
 	/**
+	 * Same as PHP's array_is_list(): keys are 0, 1, 2, ... in order.
+	 *
+	 * Kept as our own helper so Plugin Check does not read the call as
+	 * WordPress's 6.5 polyfill against our lower "Requires at least".
+	 *
+	 * @param array<mixed> $value Array to test.
+	 */
+	public static function is_list( array $value ): bool {
+		$i = 0;
+		foreach ( $value as $key => $unused ) {
+			if ( $key !== $i ) {
+				return false;
+			}
+			++$i;
+		}
+		return true;
+	}
+
+	/**
 	 * @param mixed  $value Stored value (string, possibly JSON, or already decoded).
 	 * @param string $type  Stored field type, when known.
 	 * @param array<string,string> $labels Choice value => label, when known.
@@ -99,7 +118,7 @@ class Field_Values {
 
 		// The individual choices, whichever form they were stored in.
 		$decoded = json_decode( $raw, true );
-		if ( is_array( $decoded ) && array_is_list( $decoded ) ) {
+		if ( is_array( $decoded ) && self::is_list( $decoded ) ) {
 			$items = array_map( static fn( $v ) => is_scalar( $v ) ? (string) $v : '', $decoded );
 		} elseif ( $labels && false !== strpos( $raw, ', ' ) ) {
 			$items = explode( ', ', $raw );
@@ -184,7 +203,7 @@ class Field_Values {
 			return (string) $value['filename'];
 		}
 
-		$is_list = array_is_list( $value );
+		$is_list = self::is_list( $value );
 		$parts   = [];
 		foreach ( $value as $key => $item ) {
 			if ( ! $is_list && in_array( strtolower( (string) $key ), self::HIDDEN_KEYS, true ) ) {

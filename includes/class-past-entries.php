@@ -309,7 +309,7 @@ class Past_Entries {
             return 'limited';
         }
         /** Where feedback is delivered (shared with the Help and feedback page). */
-        $to   = apply_filters( 'entryvault_feedback_recipient', 'support+entryvault@jnkplugins.com' );
+        $to   = apply_filters( 'entryvault_feedback_recipient', 'support@jnkplugins.com' );
         $sent = wp_mail( $to, '[EntryVault] Past entries: ' . $key, self::report_text( $key ), [ 'Content-Type: text/plain; charset=UTF-8' ] );
         set_transient( $limit, 1, HOUR_IN_SECONDS );
         return $sent ? 'sent' : 'failed';
