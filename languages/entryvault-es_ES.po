@@ -4366,3 +4366,7 @@ msgstr "columnas: "
 msgctxt "block title"
 msgid "EntryVault Submissions Table"
 msgstr "Tabla de envíos de EntryVault"
+
+#: pro/licensorpro-client/licensorpro-client.php:1465
+msgid "Write a review"
+msgstr "Escribir una reseña"

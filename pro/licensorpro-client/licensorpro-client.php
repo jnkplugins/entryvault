@@ -68,7 +68,7 @@ class LicensorPro_Client {
      * change and re-propagate to every plugin's pro/licensorpro-client/.
      * Audit sync with: LicensorPro_Client::SDK_VERSION.
      */
-    const SDK_VERSION = '1.8.13';
+    const SDK_VERSION = '1.8.14';
 
     /** @var array */
     private $opts;
@@ -188,6 +188,12 @@ class LicensorPro_Client {
             'support_url'        => '',
             // Where buyers download Pro and manage sites. Defaults to the account.
             'account_url'        => '',
+            // (1.8.14) false: never ask why on deactivation. The store can also
+            // switch it off, which the plugin learns at its next update check.
+            'deactivation_feedback' => true,
+            // (1.8.14) A "Write a review" link on the Plugins screen, shown only
+            // when the store has a public review page for this plugin.
+            'review_link'        => true,
         ];
         $this->opts        = array_merge($defaults, $opts);
         /**
@@ -239,6 +245,7 @@ class LicensorPro_Client {
         // One question on the way out. See deactivation_prompt().
         add_action('wp_ajax_licensorpro_' . $this->slug . '_feedback', [$this, 'ajax_feedback']);
         add_action('admin_footer-plugins.php', [$this, 'deactivation_prompt']);
+        add_filter('plugin_row_meta', [$this, 'review_row_link'], 10, 2);
         // Update injection.
         add_filter('pre_set_site_transient_update_plugins', [$this, 'inject_update']);
         // Read-time guard: never show an update that is not newer than the files on disk.
@@ -1309,7 +1316,7 @@ class LicensorPro_Client {
      * immediately — and the dialog says plainly what it sends.
      */
     public function deactivation_prompt() {
-        if (!current_user_can('activate_plugins') || $this->plugin_basename === '') {
+        if (!current_user_can('activate_plugins') || $this->plugin_basename === '' || !$this->asks_feedback()) {
             return;
         }
 
@@ -1422,6 +1429,41 @@ class LicensorPro_Client {
         })();
         </script>
         <?php
+    }
+
+    /**
+     * Ask on deactivation? Not when the plugin says no, nor when the store
+     * switched it off: its last update check answered `feedback: false` (1.8.14).
+     */
+    private function asks_feedback() {
+        if (empty($this->opts['deactivation_feedback'])) {
+            return false;
+        }
+        $remote = get_option($this->opt_remote, null);
+        return !(is_array($remote) && array_key_exists('feedback', $remote) && $remote['feedback'] === false);
+    }
+
+    /**
+     * "Write a review" under this plugin on the Plugins screen (1.8.14), where
+     * the store's last update check named a public review page. Shown to
+     * everybody alike: asking only the happy ones is not allowed on the hub.
+     *
+     * @param array<int|string,string> $links
+     * @param string $file
+     * @return array<int|string,string>
+     */
+    public function review_row_link($links, $file) {
+        if ($file !== $this->plugin_basename || empty($this->opts['review_link'])) {
+            return $links;
+        }
+        $remote = get_option($this->opt_remote, null);
+        $url    = is_array($remote) && isset($remote['review_url']) ? (string) $remote['review_url'] : '';
+        if ($url === '' || strpos($url, 'https://') !== 0) {
+            return $links;
+        }
+        $links = (array) $links;
+        $links[] = '<a href="' . esc_url($url) . '" target="_blank" rel="noopener">' . esc_html__('Write a review', 'entryvault') . '</a>';
+        return $links;
     }
 
     /**

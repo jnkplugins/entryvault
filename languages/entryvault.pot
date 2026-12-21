@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: EntryVault 1.28.1\n"
+"Project-Id-Version: EntryVault 1.29.0\n"
 "Report-Msgid-Bugs-To: https://jnkplugins.com/entryvault/\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3767,4 +3767,8 @@ msgstr ""
 #: blocks/submissions-table/block.json
 msgctxt "block title"
 msgid "EntryVault Submissions Table"
+msgstr ""
+
+#: pro/licensorpro-client/licensorpro-client.php:1465
+msgid "Write a review"
 msgstr ""

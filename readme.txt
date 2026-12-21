@@ -4,7 +4,7 @@ Tags: form entries, contact form, crm, leads, csv export
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.28.1
+Stable tag: 1.29.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -153,6 +153,10 @@ Use the contact page at https://jnkplugins.com/entryvault/, or Feedback & Suppor
 7. Pro: automations that tag, assign, move or email entries for you.
 
 == Changelog ==
+
+= 1.29.0 =
+* New: a "Write a review" link under the plugin on the Plugins screen, when the store you got it from takes reviews.
+* Changed: the store can switch off the optional question shown when you deactivate the plugin.
 
 = 1.28.1 =
 * Fixed: Plugin Check 2.x compatibility; tested with WordPress 7.2.
