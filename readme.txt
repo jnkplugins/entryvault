@@ -4,7 +4,7 @@ Tags: form entries, contact form, crm, leads, csv export
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.30.0
+Stable tag: 1.31.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -74,12 +74,16 @@ EntryVault keeps your entries in your own WordPress database and sends them
 nowhere.
 
 The zip from jnkplugins.com checks our licence and update server on
-jnkplugins.com (run by JnK Plugins): once or twice a day it sends your site
-address, its licence key, the plugin name and the installed version so WordPress
-can offer the update, and the update itself downloads from there. Activating a
-licence key also sends your WordPress and PHP versions. If you deactivate the
-plugin and choose to send the short feedback form, your answer, site address and
-licence key are sent too. No entries are sent. Terms:
+jnkplugins.com (run by JnK Plugins). When its licence key is
+activated (the free zip activates the key it comes with), and once a day after
+that, it sends your site address, the licence key, the plugin name and version,
+and your WordPress and PHP versions. Update checks, about twice a day, send the
+licence key, site address, plugin name, installed version and update channel, so
+WordPress can offer the update (opening the update's details sends the key, site
+address and plugin name), and the update itself downloads from there.
+Deactivating the licence key sends the key and site address. If you deactivate
+the plugin and choose to send the short feedback form, your answer, site address
+and licence key are sent too. No entries are sent. Terms:
 https://jnkplugins.com/terms.php · Privacy: https://jnkplugins.com/privacy.php
 
 == Installation ==
@@ -153,6 +157,13 @@ Use the contact page at https://jnkplugins.com/entryvault/, or Feedback & Suppor
 7. Pro: automations that tag, assign, move or email entries for you.
 
 == Changelog ==
+
+= 1.31.0 =
+* Fixed: the public table API opened with a pipeline's access token alone now gives only the table's default columns and follows the pipeline's approval rule. It no longer returns any column you ask for (form fields included) or entries nobody has approved yet.
+* Fixed: people given access to only some boards no longer get the team's email addresses from the owner list, or entry counts from other boards in the get-boards AI ability.
+* Changed: people given access to only some boards can email only the addresses an entry came from. HTML email bodies keep only safe tags. Admins and EntryVault managers can still write to anyone.
+* Docs: External services now says exactly what the daily license check and the update checks send.
+* Fixed: AI assistants: a part of the sender's name written in capitals ("LOPEZ") is now masked too, like the title-case form. A part in lower case still stays, so ordinary words such as "photo" are not hidden.
 
 = 1.30.0 =
 * Changed: the get-report AI ability lists counts per form plugin under per_form_plugin (per_form still works).

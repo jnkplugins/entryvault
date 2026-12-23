@@ -458,8 +458,18 @@ class Abilities {
             $t      = (array) $t;
             $tags[] = [ 'tag_id' => (int) ( $t['id'] ?? 0 ), 'name' => (string) ( $t['name'] ?? '' ) ];
         }
+        // Forms and their counts: someone granted only some boards sees only
+        // the entries on those boards.
+        $in     = '';
+        $params = [ $wpdb->prefix . 'entryvault_submissions' ];
+        if ( null !== $viewable ) {
+            $ids    = $viewable ? array_values( array_map( 'intval', $viewable ) ) : [ 0 ];
+            $in     = ' AND pipeline_id IN (' . implode( ',', array_fill( 0, count( $ids ), '%d' ) ) . ')';
+            $params = array_merge( $params, $ids );
+        }
         $forms = [];
-        foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT source_plugin, source_form_id, COUNT(*) AS n FROM %i WHERE status <> 'spam' GROUP BY source_plugin, source_form_id ORDER BY n DESC LIMIT 100", $wpdb->prefix . 'entryvault_submissions' ) ) as $f ) {
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders only.
+        foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT source_plugin, source_form_id, COUNT(*) AS n FROM %i WHERE status <> 'spam'" . $in . ' GROUP BY source_plugin, source_form_id ORDER BY n DESC LIMIT 100', $params ) ) as $f ) {
             if ( AI_Privacy::form_hidden( (string) $f->source_plugin, (string) $f->source_form_id ) ) {
                 continue;
             }

@@ -209,8 +209,10 @@ class AI_Privacy {
             $masked = mb_substr( $part, 0, 1 ) . '.';
             $q      = preg_quote( $part, '/' );
             if ( mb_strtolower( $part ) !== mb_strtoupper( $part ) ) {
-                // Cased script: as the person wrote it (if capitalised) or in title case.
-                $forms = [ mb_convert_case( $part, MB_CASE_TITLE, 'UTF-8' ) ];
+                // Cased script: as the person wrote it (if capitalised), in title
+                // case, or in capitals ("LOPEZ" is written as a name too). Not in
+                // lower case: "Team photo" must stay for a sender called Photo.
+                $forms = [ mb_convert_case( $part, MB_CASE_TITLE, 'UTF-8' ), mb_strtoupper( $part ) ];
                 if ( mb_substr( $part, 0, 1 ) !== mb_strtolower( mb_substr( $part, 0, 1 ) ) ) {
                     $forms[] = $part;
                 }

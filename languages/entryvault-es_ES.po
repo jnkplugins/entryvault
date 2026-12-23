@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EntryVault\n"
 "Report-Msgid-Bugs-To: https://jnkplugins.com/entryvault/\n"
-"POT-Creation-Date: 2026-12-23T17:08:32+00:00\n"
+"POT-Creation-Date: 2026-12-23T18:06:01+00:00\n"
 "PO-Revision-Date: 2026-10-10 16:40+0000\n"
 "Last-Translator: JNK Plugins\n"
 "Language-Team: Spanish (Spain)\n"
@@ -3054,13 +3054,21 @@ msgstr "Empieza aquí"
 msgid "Unassigned"
 msgstr "Sin asignar"
 
+#: includes/class-rest-api.php:836
+msgid ""
+"You can only email the address this entry came from. Ask an EntryVault "
+"manager to write to anyone else."
+msgstr ""
+"Solo puedes escribir a la dirección desde la que llegó esta entrada. Pide a "
+"un gestor de EntryVault que escriba a cualquier otra."
+
 #. translators: %s: column name.
-#: includes/class-rest-public.php:140
+#: includes/class-rest-public.php:146
 #, php-format
 msgid "Unknown column: %s"
 msgstr "Columna desconocida: %s"
 
-#: includes/class-rest-public.php:147
+#: includes/class-rest-public.php:153
 msgid "Column not available without authentication."
 msgstr "Columna no disponible sin autenticación."
 

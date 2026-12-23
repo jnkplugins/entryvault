@@ -129,6 +129,12 @@ class REST_Public {
 		// email column stripped; managers and pipeline-granted users see it.
 		$token_only = ! Capabilities::current_user_can_view_pipeline( (int) $pipeline['id'] );
 
+		// The token belongs to the pipeline, not to one page, so on its own it
+		// opens only the table's default columns (the bare shortcode) under
+		// the pipeline's approval rule. It used to take any column the site
+		// knows, every form field included with Pro, and ?approved=0.
+		$token_columns = $token_only ? array_values( array_diff( Frontend::resolve_columns(), [ 'email' ] ) ) : [];
+
 		$columns_param = $request->get_param( 'columns' );
 		if ( is_string( $columns_param ) && trim( $columns_param ) !== '' ) {
 			$requested = array_filter( array_map( 'sanitize_key', array_map( 'trim', explode( ',', $columns_param ) ) ), 'strlen' );
@@ -141,7 +147,7 @@ class REST_Public {
 						[ 'status' => 400 ]
 					);
 				}
-				if ( $token_only && $c === 'email' ) {
+				if ( $token_only && ! in_array( $c, $token_columns, true ) ) {
 					return new \WP_Error(
 						'entryvault_forbidden_column',
 						__( 'Column not available without authentication.', 'entryvault' ),
@@ -154,9 +160,9 @@ class REST_Public {
 			$columns = Frontend::resolve_columns();
 		}
 
-		// Strip email from token-only responses regardless of defaults.
+		// Strip email (and anything beyond the defaults) from token-only responses.
 		if ( $token_only ) {
-			$columns = array_values( array_filter( $columns, fn( $c ) => $c !== 'email' ) );
+			$columns = array_values( array_intersect( $columns, $token_columns ) ) ?: $token_columns;
 		}
 
 		$page  = max( 1, (int) $request->get_param( 'page' ) ?: 1 );
@@ -173,9 +179,15 @@ class REST_Public {
 		// shortcode attributes), so the API publishes what the shortcode would.
 		// The same visitor filters as the shortcode (evst, evtag, evfrom, evto,
 		// evf[field]), for what this response shows.
+		$context = (array) $request->get_query_params();
+		if ( $token_only ) {
+			// Which entries are published (approved only, or all but rejected)
+			// is the pipeline's rule, not the caller's.
+			unset( $context['approved'] );
+		}
 		$filter_ui = Frontend::resolve_filters( array_merge( [ 'stage', 'tag', 'date' ], $columns ), $columns, '' !== $stage, ! $token_only );
-		$filters   = Frontend::read_filters( $filter_ui, (int) $pipeline['id'], (array) $request->get_query_params() );
-		$result    = Frontend::query_submissions( (int) $pipeline['id'], $stage, $q, $sort, $page, $with_tags, ! $token_only, [ 'context' => (array) $request->get_query_params(), 'filters' => $filters ] );
+		$filters   = Frontend::read_filters( $filter_ui, (int) $pipeline['id'], $context );
+		$result    = Frontend::query_submissions( (int) $pipeline['id'], $stage, $q, $sort, $page, $with_tags, ! $token_only, [ 'context' => $context, 'filters' => $filters ] );
 
 		$data = [];
 		foreach ( $result['rows'] as $row ) {

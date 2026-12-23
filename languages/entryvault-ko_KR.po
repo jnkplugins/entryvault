@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EntryVault\n"
 "Report-Msgid-Bugs-To: https://jnkplugins.com/entryvault/\n"
-"POT-Creation-Date: 2026-12-23T17:08:32+00:00\n"
+"POT-Creation-Date: 2026-12-23T18:06:01+00:00\n"
 "PO-Revision-Date: 2026-10-10 16:40+0000\n"
 "Last-Translator: JNK Plugins\n"
 "Language-Team: Korean\n"
@@ -2960,13 +2960,21 @@ msgstr "여기서 시작하세요"
 msgid "Unassigned"
 msgstr "미지정"
 
+#: includes/class-rest-api.php:836
+msgid ""
+"You can only email the address this entry came from. Ask an EntryVault "
+"manager to write to anyone else."
+msgstr ""
+"이 항목이 온 주소로만 이메일을 보낼 수 있습니다. 다른 주소로 보내려면 "
+"EntryVault 관리자에게 요청하세요."
+
 #. translators: %s: column name.
-#: includes/class-rest-public.php:140
+#: includes/class-rest-public.php:146
 #, php-format
 msgid "Unknown column: %s"
 msgstr "알 수 없는 열: %s"
 
-#: includes/class-rest-public.php:147
+#: includes/class-rest-public.php:153
 msgid "Column not available without authentication."
 msgstr "인증 없이는 사용할 수 없는 열입니다."
 

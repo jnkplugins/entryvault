@@ -815,8 +815,26 @@ class REST_API {
         if ( $subject === '' ) {
             return self::envelope( null, [ 'invalid_subject' ], 400 );
         }
+        // An HTML body keeps only the tags a post may hold, less form controls
+        // (no scripts, event attributes or forms asking for a password),
+        // whoever sends it.
+        if ( $html ) {
+            $allowed = wp_kses_allowed_html( 'post' );
+            foreach ( [ 'form', 'input', 'button', 'select', 'option', 'optgroup', 'textarea', 'fieldset', 'legend', 'label' ] as $tag ) {
+                unset( $allowed[ $tag ] );
+            }
+            $body = wp_kses( $body, $allowed );
+        }
         if ( trim( $body ) === '' ) {
             return self::envelope( null, [ 'invalid_body' ], 400 );
+        }
+        // Someone granted only some boards answers the person the entry is
+        // from; they cannot use the site to email any address they like.
+        if ( ! Capabilities::current_user_can_manage() && ! in_array( strtolower( $to ), self::reply_addresses( $id ), true ) ) {
+            return self::envelope( [
+                'sent'   => false,
+                'reason' => __( 'You can only email the address this entry came from. Ask an EntryVault manager to write to anyone else.', 'entryvault' ),
+            ], [ 'recipient_not_allowed' ], 403 );
         }
 
         $sent = Email_Sender::send( $id, $to, $subject, $body, [ 'html' => $html ] );
@@ -825,6 +843,34 @@ class REST_API {
             return self::envelope( [ 'sent' => false, 'reason' => Email_Sender::last_error() ], [ 'send_failed' ], 500 );
         }
         return self::envelope( [ 'sent' => true ] );
+    }
+
+    /**
+     * The addresses an entry came from: its email, any email field the form
+     * sent, and whoever has written in about it (replies matched to it).
+     *
+     * @return string[] lower case
+     */
+    public static function reply_addresses( int $id ): array {
+        $out = [];
+        $row = Submission_Store::get( $id );
+        $add = static function ( $addr ) use ( &$out ) {
+            $addr = strtolower( trim( (string) $addr ) );
+            if ( '' !== $addr && is_email( $addr ) ) {
+                $out[ $addr ] = $addr;
+            }
+        };
+        $add( $row['email'] ?? '' );
+        foreach ( Submission_Store::fields_for( $id ) as $f ) {
+            $add( $f['value'] ?? '' );
+        }
+        foreach ( Submission_Store::emails_for( $id ) as $m ) {
+            if ( 'in' === (string) ( $m['direction'] ?? '' ) ) {
+                $from = (string) ( $m['from'] ?? '' );
+                $add( preg_match( '/<([^>]+)>/', $from, $mm ) ? $mm[1] : $from );
+            }
+        }
+        return array_values( $out );
     }
 
     /**
@@ -972,14 +1018,20 @@ class REST_API {
 
     public function list_owners(): WP_REST_Response {
         $users = Plugin::owner_users();
+        // Someone granted only some boards needs names to assign and filter
+        // by, not the team's email addresses.
+        $manager = Capabilities::current_user_can_manage();
 
         $owners = [];
         foreach ( (array) $users as $u ) {
-            $owners[] = [
+            $owner = [
                 'id'           => (int) $u->ID,
                 'display_name' => (string) $u->display_name,
-                'user_email'   => (string) ( $u->user_email ?? '' ),
             ];
+            if ( $manager ) {
+                $owner['user_email'] = (string) ( $u->user_email ?? '' );
+            }
+            $owners[] = $owner;
         }
         return self::envelope( $owners );
     }
