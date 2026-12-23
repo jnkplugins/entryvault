@@ -637,7 +637,7 @@ class REST_API {
             if ( is_array( $meta ) && ! empty( $meta['deleted_at'] ) ) {
                 $data = [ 'body' => '', 'deleted' => true ];
             }
-            $out[] = Dates::outward( [
+            $item = Dates::outward( [
                 'id'            => (int) ( $row['id'] ?? 0 ),
                 'submission_id' => (int) ( $row['submission_id'] ?? 0 ),
                 'parent_id'     => isset( $row['parent_id'] ) && $row['parent_id'] !== null ? (int) $row['parent_id'] : null,
@@ -646,6 +646,14 @@ class REST_API {
                 'meta'          => $meta,
                 'created_at'    => (string) ( $row['created_at'] ?? '' ),
             ], [ 'created_at' ] );
+            /**
+             * One note as the board receives it. Extensions add what their own
+             * notes carry (an email draft the board can offer to send, ...).
+             *
+             * @param array      $item The note.
+             * @param array|null $meta Its stored meta.
+             */
+            $out[] = (array) apply_filters( 'entryvault_rest_note', $item, $meta );
         }
         return self::envelope( $out );
     }

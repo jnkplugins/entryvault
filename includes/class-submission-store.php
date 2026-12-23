@@ -731,6 +731,14 @@ class Submission_Store {
         $ok = $wpdb->delete( $wpdb->prefix . 'entryvault_submissions', [ 'id' => $id ] );
         if ( $ok ) {
             self::remember_deleted( (string) $exists['source_plugin'], (string) $exists['source_entry_id'] );
+            /**
+             * An entry was deleted (one by one, in bulk, by a privacy erase or by
+             * auto-delete). Extensions remove the rows they keep for it.
+             *
+             * @param int   $id    The deleted entry's id.
+             * @param array $entry The entry as it was.
+             */
+            do_action( 'entryvault_submission_deleted', $id, $exists );
         }
         return $ok !== false && $ok > 0;
     }

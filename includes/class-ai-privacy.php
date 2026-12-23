@@ -146,18 +146,26 @@ class AI_Privacy {
         if ( ! self::masking() || '' === $text ) {
             return $text;
         }
+        // A masked name ends with a full stop ("A. L."), so a name that ended a
+        // sentence came out as "A. L.." (QA 23 Dec). The end of each masked
+        // value is marked, and a full stop right after the mark is dropped.
+        $end  = self::MASK_END;
+        $mark = static fn( string $masked ): string => '.' === substr( $masked, -1 ) ? $masked . $end : $masked;
         foreach ( self::$known_pairs as $raw => $masked ) {
             if ( mb_strlen( (string) $raw ) >= 3 ) {
-                $text = str_ireplace( (string) $raw, $masked, $text );
+                $text = str_ireplace( (string) $raw, $mark( (string) $masked ), $text );
             }
         }
         $text = (string) preg_replace_callback( '/[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.\p{L}{2,}/u', static fn( $m ) => self::mask_email( $m[0] ), $text );
         $text = (string) preg_replace_callback( '/(?<![\p{L}\p{N}])\+?\d[\d\s().-]{6,}\d(?![\p{L}\p{N}])/u', static fn( $m ) => self::mask_phone( $m[0] ), $text );
         foreach ( self::$name_rules as $rule ) {
-            $text = (string) preg_replace_callback( $rule[0], static fn( $m ) => ( $m['pre'] ?? '' ) . $rule[1], $text );
+            $text = (string) preg_replace_callback( $rule[0], static fn( $m ) => ( $m['pre'] ?? '' ) . $mark( $rule[1] ), $text );
         }
-        return $text;
+        return str_replace( [ '.' . $end . '.', $end ], [ '.', '' ], $text );
     }
+
+    /** Private-use character marking where a masked value ends, inside scrub() only. */
+    private const MASK_END = "\u{E000}";
 
     /** Scripts written without a space before particles/honorifics (김민준님, 王伟先生). */
     private const ATTACHED_SCRIPTS = '/[\p{Hangul}\p{Han}\p{Hiragana}\p{Katakana}\p{Thai}]/u';

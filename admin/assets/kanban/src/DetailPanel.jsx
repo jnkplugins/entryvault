@@ -1,6 +1,7 @@
 import { useEffect, useState } from "@wordpress/element";
 import { __, _x, sprintf } from "@wordpress/i18n";
 import { utcMs, formatSiteTime, isolate, siteLocale, justNow } from "./siteTime";
+import { replyDraftOf, composeFromDraft } from "./noteDraft";
 import {
     fetchSubmission,
     addNote,
@@ -52,6 +53,8 @@ export default function DetailPanel( { submissionId, stages = [], onClose, onMut
     const [ notes, setNotes ] = useState( [] );
     const [ currentUser, setCurrentUser ] = useState( () => readBootUser() );
     const [ extTabs ] = useState( () => extensionTabs() );
+    // A reply draft from the Notes tab waiting to fill the Email composer.
+    const [ emailDraft, setEmailDraft ] = useState( null );
 
     useEffect( () => {
         if ( ! submissionId ) return;
@@ -59,6 +62,7 @@ export default function DetailPanel( { submissionId, stages = [], onClose, onMut
         setError( null );
         setTags( [] );
         setNotes( [] );
+        setEmailDraft( null );
         fetchSubmission( submissionId )
             .then( ( res ) => {
                 const d = res && res.data ? res.data : res;
@@ -367,6 +371,7 @@ export default function DetailPanel( { submissionId, stages = [], onClose, onMut
                                     onSave={ () => handleAddNote() }
                                     onReply={ ( body, parentId ) => handleAddNote( body, parentId ) }
                                     onDelete={ handleDeleteNote }
+                                    onUseDraft={ ( draft ) => { setEmailDraft( draft ); setTab( "Email" ); } }
                                     saving={ saving }
                                 />
                             ) }
@@ -377,6 +382,8 @@ export default function DetailPanel( { submissionId, stages = [], onClose, onMut
                                     originalSubject={ submittedSubject( data.fields ) || data.submission?.title || "" }
                                     fields={ data.fields || [] }
                                     onSend={ handleSendEmail }
+                                    draft={ emailDraft }
+                                    onDraftUsed={ () => setEmailDraft( null ) }
                                 />
                             ) }
                             { extTabs.filter( ( t ) => t.key === tab ).map( ( t ) => (
@@ -661,7 +668,7 @@ function Timeline( { events } ) {
     );
 }
 
-function NotesTab( { notes, owners, currentUser, note, setNote, onSave, onReply, onDelete, saving } ) {
+function NotesTab( { notes, owners, currentUser, note, setNote, onSave, onReply, onDelete, onUseDraft, saving } ) {
     const tree = buildNoteTree( notes );
     const youName = currentUser?.display_name
         ? currentUser.display_name
@@ -705,6 +712,7 @@ function NotesTab( { notes, owners, currentUser, note, setNote, onSave, onReply,
                         currentUser={ currentUser }
                         onReply={ onReply }
                         onDelete={ onDelete }
+                        onUseDraft={ onUseDraft }
                         saving={ saving }
                     />
                 ) ) }
@@ -713,7 +721,7 @@ function NotesTab( { notes, owners, currentUser, note, setNote, onSave, onReply,
     );
 }
 
-function NoteItem( { note, depth, owners, currentUser, onReply, onDelete, saving } ) {
+function NoteItem( { note, depth, owners, currentUser, onReply, onDelete, onUseDraft, saving } ) {
     const [ replying, setReplying ] = useState( false );
     const [ replyBody, setReplyBody ] = useState( "" );
 
@@ -725,6 +733,7 @@ function NoteItem( { note, depth, owners, currentUser, onReply, onDelete, saving
     const canDelete = isAuthor || !! currentUser?.is_admin;
     const deleted = !! meta.deleted_at;
     const body = note.data?.body || "";
+    const draft = onUseDraft ? replyDraftOf( note ) : null;
 
     async function submitReply() {
         const ok = await onReply( replyBody, note.id );
@@ -757,6 +766,14 @@ function NoteItem( { note, depth, owners, currentUser, onReply, onDelete, saving
             </div>
             { ! deleted && (
                 <div className="ev-note-actions">
+                    { draft && ! replying && (
+                        <button
+                            type="button"
+                            onClick={ () => onUseDraft( draft ) }
+                            className="ev-link-btn ev-note-use-draft"
+                            title={ __( "Open the Email tab with this draft filled in. Nothing is sent until you press Send.", "entryvault" ) }
+                        >{ __( "Use as email", "entryvault" ) }</button>
+                    ) }
                     { ! replying ? (
                         <button
                             type="button"
@@ -799,6 +816,7 @@ function NoteItem( { note, depth, owners, currentUser, onReply, onDelete, saving
                     currentUser={ currentUser }
                     onReply={ onReply }
                     onDelete={ onDelete }
+                    onUseDraft={ onUseDraft }
                     saving={ saving }
                 />
             ) ) }
@@ -955,12 +973,18 @@ function quoted( fields ) {
     return lines.length ? `\n\n---\n${ lines.join( "\n" ) }` : "";
 }
 
-function EmailTab( { submissionId, defaultTo, onSend, originalSubject, fields } ) {
+function EmailTab( { submissionId, defaultTo, onSend, originalSubject, fields, draft, onDraftUsed } ) {
     const [ to, setTo ] = useState( defaultTo );
     // The composer sat on a different tab from the message being answered, so
     // replying meant switching back and forth to remember what was asked.
-    const [ subject, setSubject ] = useState( replySubject( originalSubject ) );
-    const [ body, setBody ] = useState( quoted( fields ) );
+    // A reply draft picked with "Use as email" on the Notes tab starts it instead.
+    const start = draft ? composeFromDraft( draft, replySubject( originalSubject ), quoted( fields ) ) : null;
+    const [ subject, setSubject ] = useState( start ? start.subject : replySubject( originalSubject ) );
+    const [ body, setBody ] = useState( start ? start.body : quoted( fields ) );
+    useEffect( () => {
+        if ( draft && onDraftUsed ) onDraftUsed();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [] );
     const [ sending, setSending ] = useState( false );
     const [ status, setStatus ] = useState( null );
     const [ thread, setThread ] = useState( [] );

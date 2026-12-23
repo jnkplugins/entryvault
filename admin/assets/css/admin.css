@@ -243,6 +243,8 @@
 .jnkui .ev-icon-btn.is-danger:hover { color: var(--jnk-bad); background: var(--jnk-bad-bg); }
 .jnkui .ev-link-btn { border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--jnk-brand); cursor: pointer; }
 .jnkui .ev-link-btn:hover { text-decoration: underline; }
+.jnkui .ev-note-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.jnkui .ev-note-actions > .ev-note-reply { flex: 1 1 100%; }
 .jnkui .ev-muted { color: var(--jnk-mute); }
 .jnkui .ev-small { font-size: 12px; }
 .jnkui .ev-textarea { display: block; width: 100%; min-height: 96px; }

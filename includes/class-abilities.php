@@ -164,7 +164,7 @@ class Abilities {
 
         self::add( 'get-report', 'read', [
             'label'               => __( 'Get entry numbers', 'entryvault' ),
-            'description'         => __( 'How many entries arrived per day, per form plugin and per stage, for one pipeline or all of them.', 'entryvault' ),
+            'description'         => __( 'How many entries arrived per day (per_day), per form plugin such as WPForms or Contact Form 7 (per_form_plugin) and, for one pipeline, per stage (per_stage). per_form is an older name for per_form_plugin, kept so existing tools keep working. For counts per form use get-boards.', 'entryvault' ),
             'input_schema'        => [
                 'type'                 => 'object',
                 'properties'           => [
@@ -174,7 +174,16 @@ class Abilities {
                 'additionalProperties' => false,
                 'default'              => [],
             ],
-            'output_schema'       => $any_object,
+            'output_schema'       => [
+                'type'       => 'object',
+                'properties' => [
+                    'days'            => [ 'type' => 'integer' ],
+                    'per_day'         => [ 'type' => 'array', 'items' => [ 'type' => 'object' ] ],
+                    'per_form_plugin' => [ 'type' => 'array', 'items' => [ 'type' => 'object' ], 'description' => 'Entries per form plugin (source), not per form.' ],
+                    'per_form'        => [ 'type' => 'array', 'items' => [ 'type' => 'object' ], 'description' => 'Deprecated: same as per_form_plugin.', 'deprecated' => true ],
+                    'per_stage'       => [ 'type' => 'array', 'items' => [ 'type' => 'object' ] ],
+                ],
+            ],
             'execute_callback'    => [ __CLASS__, 'get_report' ],
             'permission_callback' => [ __CLASS__, 'can_manage' ],
         ] );
@@ -468,10 +477,14 @@ class Abilities {
         $pipeline = (int) ( is_array( $input ) ? ( $input['pipeline_id'] ?? 0 ) : 0 );
         $days     = self::int_arg( $input, 'days', 30, 1, 365 );
         $from     = gmdate( 'Y-m-d', time() - $days * DAY_IN_SECONDS );
-        $out      = [
-            'days'      => $days,
-            'per_day'   => Reporting::daily_volume( $pipeline ?: null, $days ),
-            'per_form'  => Reporting::counts_by_source( $from, null, $pipeline ?: null ),
+        $per_plugin = Reporting::counts_by_source( $from, null, $pipeline ?: null );
+        $out        = [
+            'days'            => $days,
+            'per_day'         => Reporting::daily_volume( $pipeline ?: null, $days ),
+            'per_form_plugin' => $per_plugin,
+            // Deprecated alias of per_form_plugin: the counts were always per
+            // form plugin (WPForms, Contact Form 7, ...), never per form.
+            'per_form'        => $per_plugin,
         ];
         if ( $pipeline ) {
             $out['per_stage'] = Reporting::counts_by_stage( $pipeline, $from );
