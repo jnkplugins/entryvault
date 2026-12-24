@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: EntryVault\n"
 "Report-Msgid-Bugs-To: https://jnkplugins.com/entryvault/\n"
-"POT-Creation-Date: 2026-12-23T18:06:01+00:00\n"
+"POT-Creation-Date: 2026-12-23T19:03:18+00:00\n"
 "PO-Revision-Date: 2026-10-29 12:00+0000\n"
 "Last-Translator: JNK Plugins\n"
 "Language-Team: Hindi\n"
@@ -2949,7 +2949,7 @@ msgstr "यहाँ से शुरू करें"
 msgid "Unassigned"
 msgstr "किसी को नहीं सौंपी"
 
-#: includes/class-rest-api.php:836
+#: includes/class-rest-api.php:845
 msgid ""
 "You can only email the address this entry came from. Ask an EntryVault "
 "manager to write to anyone else."

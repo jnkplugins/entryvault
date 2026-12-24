@@ -4,7 +4,7 @@ Tags: form entries, contact form, crm, leads, csv export
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.31.0
+Stable tag: 1.31.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -81,9 +81,13 @@ and your WordPress and PHP versions. Update checks, about twice a day, send the
 licence key, site address, plugin name, installed version and update channel, so
 WordPress can offer the update (opening the update's details sends the key, site
 address and plugin name), and the update itself downloads from there.
-Deactivating the licence key sends the key and site address. If you deactivate
-the plugin and choose to send the short feedback form, your answer, site address
-and licence key are sent too. No entries are sent. Terms:
+The free zip comes with a licence key, and it is activated automatically the
+first time WordPress loads its admin side (usually when an administrator first
+opens the dashboard), so that data is sent then, without you entering a key.
+Deactivating the licence key sends the key and site address. Deleting the plugin
+sends the licence key and site address too, to free this site's seat. If you
+deactivate the plugin and choose to send the short feedback form, your answer,
+site address and licence key are sent too. No entries are sent. Terms:
 https://jnkplugins.com/terms.php · Privacy: https://jnkplugins.com/privacy.php
 
 == Installation ==
@@ -157,6 +161,10 @@ Use the contact page at https://jnkplugins.com/entryvault/, or Feedback & Suppor
 7. Pro: automations that tag, assign, move or email entries for you.
 
 == Changelog ==
+
+= 1.31.1 =
+* Changed: people given access to only some boards no longer get an entry's reply token with its details.
+* Docs: External services says that the key in the free zip is activated automatically the first time the admin side loads, and that deleting the plugin sends the key and site address to free the seat.
 
 = 1.31.0 =
 * Fixed: the public table API opened with a pipeline's access token alone now gives only the table's default columns and follows the pipeline's approval rule. It no longer returns any column you ask for (form fields included) or entries nobody has approved yet.

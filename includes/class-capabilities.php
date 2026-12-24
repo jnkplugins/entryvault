@@ -119,6 +119,14 @@ class Capabilities {
         return current_user_can( 'manage_options' ) || current_user_can( self::MANAGE );
     }
 
+    /** The same question for any user (0 = nobody: false). */
+    public static function user_can_manage( int $user_id ): bool {
+        if ( $user_id <= 0 || ! function_exists( 'user_can' ) ) {
+            return false;
+        }
+        return user_can( $user_id, 'manage_options' ) || user_can( $user_id, self::MANAGE );
+    }
+
     /**
      * Can the current user use the board at all: a manager, or someone who has
      * been granted at least one pipeline? Used for the Kanban menu item and the

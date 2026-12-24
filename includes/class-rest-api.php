@@ -469,6 +469,7 @@ class REST_API {
         if ( ! $row ) {
             return self::envelope( null, [ 'not_found' ], 404 );
         }
+        $manager = Capabilities::current_user_can_manage();
 
         $fields = $wpdb->get_results( $wpdb->prepare(
             "SELECT field_key, field_label, field_type, value, is_stale
@@ -515,6 +516,9 @@ class REST_API {
             // Every row carries a readable sentence so the panel never has to
             // print a raw payload (stage ids, approval/edit JSON, …).
             $t['summary'] = Timeline::summary( $t );
+            if ( ! $manager && is_array( $t['data'] ) ) {
+                unset( $t['data']['token'] );
+            }
             $t            = Dates::outward( $t, [ 'created_at' ] );
         }
         unset( $t );
@@ -533,6 +537,11 @@ class REST_API {
         $row['source_form_title'] = Sources::form_title( (string) ( $row['source_plugin'] ?? '' ), (int) ( $row['source_form_id'] ?? 0 ) );
 
         $row = array_merge( $row, Entry_Flags::of( $row ) );
+        // The reply token routes mail into this entry's thread: only managers
+        // get it, as before. Nothing on the board needs it.
+        if ( ! $manager ) {
+            unset( $row['reply_token'] );
+        }
         $detail = [
             'submission' => Dates::outward( $row, [ 'created_at', 'updated_at' ] ),
             'stage'      => $stage,
@@ -846,12 +855,24 @@ class REST_API {
     }
 
     /**
-     * The addresses an entry came from: its email, any email field the form
-     * sent, and whoever has written in about it (replies matched to it).
+     * The addresses someone granted only some boards may email about an entry:
+     * its email, and any email the form sent in its fields.
+     *
+     * A field value counts as the form sent it, or as an EntryVault manager last
+     * corrected it. A quick edit by anyone else does not count: whoever can view
+     * a board can change a field, so their edit would let them mail any address.
+     * Every quick edit is on the timeline with the value before it, so the
+     * trusted value is read from there.
+     *
+     * The From of an inbound mail does not count either: it is easy to forge, and
+     * the entry's reply address (which matches a reply to the entry) is shown in
+     * the thread to everyone who can open the entry, so a mail matched to it
+     * proves nothing about who sent it.
      *
      * @return string[] lower case
      */
     public static function reply_addresses( int $id ): array {
+        global $wpdb;
         $out = [];
         $row = Submission_Store::get( $id );
         $add = static function ( $addr ) use ( &$out ) {
@@ -861,14 +882,29 @@ class REST_API {
             }
         };
         $add( $row['email'] ?? '' );
-        foreach ( Submission_Store::fields_for( $id ) as $f ) {
-            $add( $f['value'] ?? '' );
-        }
-        foreach ( Submission_Store::emails_for( $id ) as $m ) {
-            if ( 'in' === (string) ( $m['direction'] ?? '' ) ) {
-                $from = (string) ( $m['from'] ?? '' );
-                $add( preg_match( '/<([^>]+)>/', $from, $mm ) ? $mm[1] : $from );
+
+        $trusted = [];
+        $edits   = (array) $wpdb->get_results( $wpdb->prepare(
+            "SELECT user_id, data FROM {$wpdb->prefix}entryvault_timeline
+              WHERE submission_id = %d AND type = 'field_edited' ORDER BY id ASC",
+            $id
+        ), ARRAY_A );
+        foreach ( $edits as $e ) {
+            $d   = json_decode( (string) ( $e['data'] ?? '' ), true );
+            $key = is_array( $d ) ? (string) ( $d['field_key'] ?? '' ) : '';
+            if ( '' === $key ) {
+                continue;
             }
+            if ( ! array_key_exists( $key, $trusted ) ) {
+                $trusted[ $key ] = (string) ( $d['from'] ?? '' );
+            }
+            if ( Capabilities::user_can_manage( (int) ( $e['user_id'] ?? 0 ) ) ) {
+                $trusted[ $key ] = (string) ( $d['to'] ?? '' );
+            }
+        }
+        foreach ( Submission_Store::fields_for( $id ) as $f ) {
+            $key = (string) ( $f['key'] ?? '' );
+            $add( array_key_exists( $key, $trusted ) ? $trusted[ $key ] : ( $f['value'] ?? '' ) );
         }
         return array_values( $out );
     }
